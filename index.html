@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ubuntu — Administración de condominios</title>
+<meta name="description" content="Ubuntu es la plataforma para administrar condominios: gastos comunes, consumos de agua y luz, pagos y avisos. La administración lleva todo en orden y cada propietario ve su estado de cuenta desde el teléfono." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --coral:#F15B4C; --coral-deep:#D8412F; --coral-soft:#FDE8E2;
+    --ink:#2B2724; --ink-soft:#5C554E; --muted:#8A8179;
+    --cream:#FBF6EF; --sand:#F3EADF; --paper:#ffffff;
+    --green:#3E6B5A; --line:#ECE4D9;
+    --shadow:0 18px 50px -24px rgba(61,43,30,.45);
+    --shadow-sm:0 8px 24px -14px rgba(61,43,30,.35);
+    --r:18px;
+    --display:'Fraunces',Georgia,serif;
+    --body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--body); font-size:17px; line-height:1.6; letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit; text-decoration:none}
+  h1,h2,h3{font-family:var(--display); font-weight:600; letter-spacing:-.02em; line-height:1.05; margin:0}
+  .wrap{max-width:1160px; margin:0 auto; padding:0 28px}
+  .eyebrow{font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--coral-deep)}
+
+  /* ── header ── */
+  header.site{position:sticky; top:0; z-index:50; background:rgba(251,246,239,.82); backdrop-filter:blur(12px); border-bottom:1px solid transparent; transition:border-color .3s, box-shadow .3s}
+  header.site.scrolled{border-color:var(--line); box-shadow:0 6px 24px -20px rgba(61,43,30,.5)}
+  .nav{display:flex; align-items:center; gap:28px; height:74px}
+  .brand{display:flex; align-items:center; gap:11px; font-family:var(--display); font-weight:600; font-size:24px}
+  .brand .dot{width:30px; height:30px; border-radius:50%; background:var(--coral); display:grid; place-items:center; flex:none; box-shadow:0 6px 16px -6px var(--coral)}
+  .brand .dot svg{width:17px; height:17px}
+  .brand small{font-family:var(--body); font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); display:block; margin-top:-2px}
+  .nav .links{display:flex; gap:26px; margin-left:18px}
+  .nav .links a{font-size:15px; font-weight:500; color:var(--ink-soft); transition:color .2s}
+  .nav .links a:hover{color:var(--coral-deep)}
+  .nav .spacer{margin-left:auto}
+  .btn{display:inline-flex; align-items:center; gap:8px; font-family:var(--body); font-weight:600; font-size:15px; padding:11px 20px; border-radius:999px; border:1px solid transparent; cursor:pointer; transition:transform .15s, background .2s, box-shadow .2s}
+  .btn-primary{background:var(--coral); color:#fff; box-shadow:0 10px 24px -10px var(--coral)}
+  .btn-primary:hover{background:var(--coral-deep); transform:translateY(-1px)}
+  .btn-ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+  .btn-ghost:hover{background:var(--sand)}
+  .btn-lg{padding:15px 26px; font-size:16px}
+
+  /* ── hero ── */
+  .hero{background:var(--cream); padding:64px 0 52px; position:relative; overflow:hidden}
+  .hero .grid{display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center}
+  .hero h1{font-size:clamp(40px,6vw,68px); font-weight:600}
+  .hero h1 em{font-style:italic; color:var(--coral-deep)}
+  .hero p.lead{font-size:20px; color:var(--ink-soft); margin:22px 0 30px; max-width:30ch}
+  .hero .cta{display:flex; gap:14px; flex-wrap:wrap}
+  .hero .reassure{margin-top:20px; font-size:14px; color:var(--muted); display:flex; align-items:center; gap:8px}
+  .hero .reassure svg{width:16px;height:16px;color:var(--green)}
+  .fade{opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1; transform:none}}
+  .d1{animation-delay:.05s}.d2{animation-delay:.16s}.d3{animation-delay:.27s}.d4{animation-delay:.38s}.d5{animation-delay:.5s}
+
+  /* phone mockup */
+  .phone-wrap{position:relative; display:flex; justify-content:center}
+  .blob{position:absolute; inset:auto; width:430px; height:430px; background:var(--coral-soft); border-radius:46% 54% 52% 48%/52% 46% 54% 48%; filter:blur(2px); z-index:0; top:50%; left:50%; transform:translate(-50%,-50%)}
+  .phone{position:relative; z-index:1; width:300px; background:#fff; border-radius:40px; padding:12px; box-shadow:var(--shadow); border:1px solid var(--line)}
+  .phone .screen{background:var(--cream); border-radius:30px; overflow:hidden}
+  .ph-top{display:flex; align-items:center; justify-content:space-between; padding:16px 18px 10px; font-size:13px; color:var(--muted)}
+  .ph-top b{color:var(--ink); font-weight:600}
+  .ph-hero{margin:4px 14px 0; background:var(--ink); color:#fff; border-radius:20px; padding:18px 18px 20px}
+  .ph-hero .lbl{font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#cbb9af}
+  .ph-hero .amt{font-family:var(--display); font-size:34px; font-weight:600; margin:3px 0 2px; letter-spacing:-.02em}
+  .ph-hero .site{font-size:12px; color:#d9cabf}
+  .ph-card{margin:12px 14px 0; background:#fff; border:1px solid var(--line); border-radius:16px; padding:6px 14px}
+  .ph-row{display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px solid var(--line)}
+  .ph-row:last-child{border-bottom:0; font-weight:700}
+  .ph-row span:first-child{color:var(--ink-soft)}
+  .ph-row span:last-child{font-variant-numeric:tabular-nums}
+  .ph-tabs{display:flex; justify-content:space-around; padding:12px 6px 16px; margin-top:10px}
+  .ph-tabs i{width:22px; height:22px; color:var(--muted); display:block}
+  .ph-tabs i.on{color:var(--coral)}
+
+  /* ── strip ── */
+  .strip{border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:#fff}
+  .strip .wrap{display:flex; flex-wrap:wrap; gap:34px 56px; padding:26px 28px; align-items:center; justify-content:center}
+  .stat{text-align:center}
+  .stat b{font-family:var(--display); font-size:30px; font-weight:600; display:block; color:var(--ink)}
+  .stat span{font-size:13px; color:var(--muted); letter-spacing:.02em}
+
+  /* ── purpose ── */
+  .purpose{padding:88px 0 30px; text-align:center}
+  .purpose .inner{max-width:760px; margin:0 auto}
+  .purpose h2{font-size:clamp(30px,4.2vw,46px); margin:16px 0 18px}
+  .purpose p{font-size:19px; color:var(--ink-soft)}
+  .purpose .ubuntu-note{margin-top:26px; display:inline-flex; align-items:center; gap:12px; background:var(--sand); border-radius:999px; padding:9px 18px; font-size:14.5px; color:var(--ink-soft)}
+  .purpose .ubuntu-note b{color:var(--coral-deep)}
+
+  /* ── features ── */
+  .features{padding:70px 0 30px}
+  .sec-head{max-width:620px; margin:0 0 38px}
+  .sec-head h2{font-size:clamp(28px,3.6vw,40px); margin:12px 0 10px}
+  .sec-head p{color:var(--ink-soft); font-size:18px}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:26px; transition:transform .2s, box-shadow .2s}
+  .card:hover{transform:translateY(-4px); box-shadow:var(--shadow-sm)}
+  .card .ic{width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:var(--coral-soft); color:var(--coral-deep); margin-bottom:16px}
+  .card .ic svg{width:23px; height:23px}
+  .card h3{font-size:20px; margin-bottom:7px}
+  .card p{font-size:15px; color:var(--ink-soft); margin:0}
+
+  /* ── split ── */
+  .split{padding:80px 0}
+  .split .grid{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+  .panel{border-radius:24px; padding:40px; border:1px solid var(--line)}
+  .panel.owner{background:var(--cream)}
+  .panel.admin{background:var(--ink); color:#fff; border-color:transparent}
+  .panel .tag{font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase}
+  .panel.owner .tag{color:var(--coral-deep)}
+  .panel.admin .tag{color:#F0A89C}
+  .panel h3{font-size:27px; margin:10px 0 14px}
+  .panel ul{list-style:none; padding:0; margin:0}
+  .panel li{display:flex; gap:12px; align-items:flex-start; padding:9px 0; font-size:16px}
+  .panel li svg{width:20px; height:20px; flex:none; margin-top:3px; color:var(--coral)}
+  .panel.admin li svg{color:#F0A89C}
+  .panel.owner li{color:var(--ink-soft)}
+  .panel.admin li{color:#E7DED5}
+
+  /* ── steps ── */
+  .steps{padding:30px 0 90px}
+  .steps .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:36px}
+  .step .n{font-family:var(--display); font-size:15px; font-weight:600; width:38px; height:38px; border-radius:50%; border:1.5px solid var(--coral); color:var(--coral-deep); display:grid; place-items:center; margin-bottom:14px}
+  .step h3{font-size:20px; margin-bottom:6px}
+  .step p{color:var(--ink-soft); font-size:15px; margin:0}
+
+  /* ── cta band ── */
+  .band{background:var(--coral); color:#fff; border-radius:30px; margin:0 28px 70px; padding:62px 40px; text-align:center; max-width:1104px; margin-left:auto; margin-right:auto; position:relative; overflow:hidden}
+  .band h2{font-size:clamp(30px,4vw,44px); color:#fff}
+  .band p{font-size:19px; opacity:.92; max-width:46ch; margin:14px auto 26px}
+  .band .btn-primary{background:#fff; color:var(--coral-deep); box-shadow:0 14px 30px -12px rgba(0,0,0,.35)}
+  .band .btn-primary:hover{background:#fff7f5}
+
+  /* ── footer ── */
+  footer.site{background:var(--cream); border-top:1px solid var(--line); padding:54px 0 40px}
+  footer .top{display:flex; flex-wrap:wrap; gap:30px; justify-content:space-between; align-items:flex-start}
+  footer .col h4{font-family:var(--body); font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; font-weight:600}
+  footer .col a{display:block; color:var(--ink-soft); font-size:15px; padding:4px 0}
+  footer .col a:hover{color:var(--coral-deep)}
+  footer .legal{margin-top:36px; padding-top:22px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 22px; justify-content:space-between; color:var(--muted); font-size:14px}
+
+  @media (max-width:920px){
+    .hero .grid,.split .grid{grid-template-columns:1fr}
+    .hero{padding-top:40px}
+    .phone-wrap{margin-top:18px}
+    .cards,.steps .grid{grid-template-columns:1fr 1fr}
+    .nav .links{display:none}
+  }
+  @media (max-width:600px){
+    .cards,.steps .grid{grid-template-columns:1fr}
+    .panel{padding:30px}
+    .band{padding:48px 26px; margin:0 16px 60px}
+    .wrap{padding:0 20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────── Header ───────────── -->
+<header class="site" id="hd">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Ubuntu, inicio">
+      <span class="dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>
+      </span>
+      <span>ubuntu<small>Condominios</small></span>
+    </a>
+    <nav class="links" aria-label="Principal">
+      <a href="#que-es">Qué es</a>
+      <a href="#funciones">Funciones</a>
+      <a href="#como">Cómo funciona</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost" href="#que-es">Conocer más</a>
+    <a class="btn btn-primary" href="#ingresar">Ingresar</a>
+  </div>
+</header>
+
+<main id="top">
+<!-- ───────────── Hero ───────────── -->
+<section class="hero">
+  <div class="wrap grid">
+    <div>
+      <div class="eyebrow fade d1">Administración de condominios</div>
+      <h1 class="fade d2">La vida en comunidad,<br><em>sin enredos.</em></h1>
+      <p class="lead fade d3">Ubuntu es la plataforma para administrar tu condominio: gastos comunes, agua y luz, pagos y avisos. La administración lo lleva todo en orden y cada propietario ve su estado de cuenta desde el teléfono.</p>
+      <div class="cta fade d4">
+        <a class="btn btn-primary btn-lg" href="#ingresar">Ingresar a mi cuenta</a>
+        <a class="btn btn-ghost btn-lg" href="#que-es">Cómo funciona</a>
+      </div>
+      <div class="reassure fade d5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Inicia sesión con Google o Facebook · cada quien ve solo su sitio
+      </div>
+    </div>
+
+    <div class="phone-wrap fade d3">
+      <div class="blob" aria-hidden="true"></div>
+      <div class="phone" role="img" aria-label="Vista de la app del propietario: saldo a pagar y detalle del mes">
+        <div class="screen">
+          <div class="ph-top"><span>Sitio 14 · <b>Quebrada Lobos</b></span><span>Junio</span></div>
+          <div class="ph-hero">
+            <div class="lbl">Saldo a pagar</div>
+            <div class="amt">$99.904</div>
+            <div class="site">Al día · vence el 10 de junio</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-row"><span>Gasto común</span><span>$48.159</span></div>
+            <div class="ph-row"><span>Agua</span><span>$32.480</span></div>
+            <div class="ph-row"><span>Luz del mes</span><span>$19.265</span></div>
+            <div class="ph-row"><span>Total a pagar</span><span>$99.904</span></div>
+          </div>
+          <div class="ph-tabs" aria-hidden="true">
+            <i class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/></svg></i>
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 15l5-5 4 4 7-7"/></svg></i>
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></i>
+            <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Strip ───────────── -->
+<div class="strip">
+  <div class="wrap">
+    <div class="stat"><b>58</b><span>sitios en Quebrada Lobos</span></div>
+    <div class="stat"><b>100%</b><span>de los cobros, trazables</span></div>
+    <div class="stat"><b>Agua · Luz</b><span>lecturas mes a mes</span></div>
+    <div class="stat"><b>0</b><span>planillas de Excel</span></div>
+  </div>
+</div>
+
+<!-- ───────────── Qué es (purpose, para verificación) ───────────── -->
+<section class="purpose" id="que-es">
+  <div class="wrap inner">
+    <div class="eyebrow">Qué es Ubuntu</div>
+    <h2>Tu condominio, claro y al día.</h2>
+    <p><strong>Ubuntu</strong> es una plataforma de administración de condominios. Reemplaza las planillas de Excel por un sistema real: la administración registra los gastos comunes, las lecturas de agua y luz, las boletas y los pagos; y cada propietario ve, desde su celular, el estado de cuenta de su sitio, su historial de consumos y los avisos de la comunidad. Todo en un solo lugar, con cifras que cuadran.</p>
+    <div class="ubuntu-note">
+      <span>“Ubuntu”</span> — <b>yo soy porque somos.</b> Una comunidad ordenada es de todos.
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Funciones ───────────── -->
+<section class="features" id="funciones">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Funciones</div>
+      <h2>Todo lo del condominio, en orden.</h2>
+      <p>Lo que antes vivía en correos y planillas, ahora ordenado y a la mano.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v16"/></svg></div>
+        <h3>Gastos comunes</h3>
+        <p>El prorrateo del mes calculado solo, sitio por sitio. Sin fórmulas a mano.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6 6 11a6 6 0 0 1-12 0c0-5 6-11 6-11z"/></svg></div>
+        <h3>Agua y luz</h3>
+        <p>Lecturas mes a mes con foto del medidor; el reparto del consumo, automático.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v4H4z"/><path d="M4 12h16M4 16h10"/></svg></div>
+        <h3>Estado de cuenta</h3>
+        <p>El saldo a pagar del mes, la deuda anterior y el detalle, claro como una boleta.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 15l5-5 4 4 7-7"/></svg></div>
+        <h3>Historial y consumos</h3>
+        <p>La evolución de tu agua, luz y gasto a lo largo de los meses, en gráficos simples.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <h3>Avisos y trabajos</h3>
+        <p>Las próximas mantenciones y novedades de la comunidad te llegan a la app.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h3>Acceso seguro</h3>
+        <p>Entras con Google o Facebook. Cada propietario ve solo los datos de su sitio.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Para quién ───────────── -->
+<section class="split">
+  <div class="wrap grid">
+    <div class="panel owner">
+      <span class="tag">Para propietarios</span>
+      <h3>Tu cuenta, en tu bolsillo.</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Cuánto pagar este mes y por qué, sin llamar a nadie.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Tu consumo de agua y luz, mes a mes.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Los datos para transferir, siempre a mano.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Reportar una falta al reglamento, de forma reservada.</li>
+      </ul>
+    </div>
+    <div class="panel admin">
+      <span class="tag">Para la administración</span>
+      <h3>Menos planillas, más control.</h3>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Registra gastos, lecturas y pagos; el sistema calcula los cobros.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Conciliación de la cuenta del condominio.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Multas, avisos y el estado de cada sitio.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Una consola privada, separada de lo que ve el propietario.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Cómo funciona ───────────── -->
+<section class="steps" id="como">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Cómo funciona</div>
+      <h2>Empezar es simple.</h2>
+    </div>
+    <div class="grid">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Inicia sesión</h3>
+        <p>Entra con tu cuenta de Google o Facebook. Sin contraseñas nuevas que recordar.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Vincula tu sitio</h3>
+        <p>Quedas asociado a tu propiedad: la administración lo aprueba y listo.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Mira tu cuenta</h3>
+        <p>Tu estado de cuenta, tu consumo y los avisos, siempre actualizados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── CTA band ───────────── -->
+<section class="band" id="ingresar">
+  <div class="eyebrow" style="color:#fff;opacity:.85">Ubuntu</div>
+  <h2>La comunidad, organizada.</h2>
+  <p>Ingresa con tu cuenta y revisa el estado de tu sitio. ¿Eres administrador de un condominio? Conversemos.</p>
+  <a class="btn btn-primary btn-lg" href="mailto:condominioquebradalobos@gmail.com">Ingresar / Contactar</a>
+</section>
+</main>
+
+<!-- ───────────── Footer ───────────── -->
+<footer class="site">
+  <div class="wrap">
+    <div class="top">
+      <div style="max-width:300px">
+        <a class="brand" href="#top">
+          <span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg></span>
+          <span>ubuntu<small>Condominios</small></span>
+        </a>
+        <p style="color:var(--ink-soft); font-size:15px; margin-top:14px">Administración de condominios: gastos comunes, consumos, pagos y avisos. Una plataforma de Pullai.</p>
+      </div>
+      <div class="col">
+        <h4>Producto</h4>
+        <a href="#que-es">Qué es</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#como">Cómo funciona</a>
+      </div>
+      <div class="col">
+        <h4>Legal</h4>
+        <a href="privacidad.html">Política de privacidad</a>
+        <a href="terminos.html">Términos de servicio</a>
+      </div>
+      <div class="col">
+        <h4>Contacto</h4>
+        <a href="mailto:condominioquebradalobos@gmail.com">condominioquebradalobos@gmail.com</a>
+        <a href="https://ubuntu.pullai.cl">ubuntu.pullai.cl</a>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 Ubuntu · Pullai. Administración de condominios.</span>
+      <span>Hecho para Condominio Quebrada Lobos, Pichilemu, Chile.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Sombra del header al hacer scroll.
+  var hd = document.getElementById('hd');
+  var onScroll = function(){ hd.classList.toggle('scrolled', window.scrollY > 8); };
+  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+</script>
+</body>
+</html>
